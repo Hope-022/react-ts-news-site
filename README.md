@@ -1,75 +1,147 @@
-# React + TypeScript + Vite
+# Naija Wire
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A news and live-radio web app for Nigeria, built with React and TypeScript. Naija Wire is inspired by the structure of major Nigerian news websites (breaking news, a long list of categories, search, saved stories) and adds a searchable radio station directory with a player that keeps playing while you browse.
 
-Currently, two official plugins are available:
+**Live demo:** [https://naija-wire.netlify.app/]
+**Status:** portfolio project in active development. Articles and most radio stations are sample data.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Screenshots
 
-## React Compiler
+| Desktop | Mobile |
+| --- | --- |
+| ![Homepage on desktop](docs/screenshots/home-desktop.png) | ![Homepage on mobile](docs/screenshots/home-mobile.png) |
+| ![Radio page on desktop](docs/screenshots/radio-desktop.png) | ![Radio page on mobile](docs/screenshots/radio-mobile.png) |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+**News**
+- Homepage with a breaking-news strip, a lead story, a "Latest" list and category sections
+- Config-driven category navigation: a full row on desktop and a swipeable strip on mobile
+- Category pages with a "Load more" button
+- Article pages with save/bookmark
+- Live search with debounce; the search text is kept in the URL so results can be shared
+- Saved stories, remembered between visits (localStorage)
+- Friendly loading, error, empty and "not found" states throughout
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**Radio**
+- Station directory searchable by name, frequency (for example `94.1`), city or state
+- Persistent player: audio keeps playing while you move between pages
+- Clear error message when a stream is unavailable
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+**Experience**
+- Responsive layout with a mobile bottom navigation bar
+- Semantic HTML and ARIA attributes (landmarks, `aria-current`, `aria-live`, accessible button names)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Area | Tools |
+| --- | --- |
+| Framework | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| Data fetching and caching | TanStack Query |
+| Icons | lucide-react |
+| Testing | Vitest, React Testing Library, user-event |
+| Hosting | Netlify |
 
+## Architecture highlights
+
+**One swap point for data.** `src/data/source.ts` is the only file that knows where data comes from. Hooks call it, and components call hooks. Replacing the mock JSON with a real news API means editing this one file.
+
+**Config-driven categories.** Categories live in `src/config/categories.ts` as an array. Adding or removing one (including seasonal categories such as BBNaija) never requires touching a component. The site name and tagline live in one config file too.
+
+**URL as state.** The search text lives in the URL (`/search?q=flood`), so searches survive a refresh, work with the back button and can be shared.
+
+**Debounced search.** A small `useDebouncedValue` hook waits for a pause in typing before searching, which avoids a request per keystroke once a real API is connected.
+
+**Persistent radio player with React Context.** The "what is playing" state lives in a provider that wraps the whole app, and the player is rendered outside the routed pages, so changing page never interrupts the audio.
+
+**Defensive storage.** Saved stories are read from `localStorage` with validation and a safe fallback, because stored data can be missing, corrupted or blocked.
+
+## Testing
+
+Every component, hook, page and utility has a test next to it. Tests find elements the way a user or a screen reader would (by role and accessible name) instead of relying on implementation details. Shared helpers in `src/test/` wrap components in the router, query client and radio provider.
+
+```bash
+npm run test              # watch mode
+npm run test -- --run     # run once
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Requires Node.js 20 or newer.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone https://github.com/Hope-022/react-ts-news-site
+cd react-ts-news-site
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run test` | Run the tests |
+| `npm run lint` | Run ESLint |
+
+## Project structure
 
 ```
+src/
+  components/
+    article/     ArticleCard, HeroStory, ArticleListItem, CategorySection, BookmarkButton
+    layout/      TopBar, Header, CategoryNav, BreakingTicker, Footer, BottomNav
+    radio/       StationCard, RadioPlayer, GlobalRadioPlayer
+  config/        site.ts, categories.ts
+  context/       RadioProvider, radioContext
+  data/          source.ts (the swap point), mock/
+  hooks/         data hooks, useDebouncedValue, useUrlQuery, useBookmarks
+  pages/         Home, Category, Article, Search, Radio, Saved
+  test/          shared test setup and helpers
+  types/         Article, RadioStation
+  utils/         timeAgo, sortNewestFirst, search matching, paths
+```
+
+## Data and content notes
+
+- Articles are sample data in `src/data/mock/articles.json`. The headlines are placeholders, not real reporting.
+- Radio stations in `src/data/mock/radioStations.json` are sample listings. A station plays only if it has a `streamUrl`; otherwise its button shows as unavailable. Add real streams only with the station's permission, and use `https` URLs (browsers block `http` audio on `https` sites).
+- No secrets or API keys are stored in this repository. `.env` files are git-ignored.
+
+## Deployment
+
+Deployed on Netlify. `netlify.toml` sets the build command and a redirect rule so client-side routes such as `/radio` work when refreshed or opened from a shared link.
+
+## Roadmap
+
+- [ ] Radio 2.0: favourite stations, recently played, station profile pages, genre and city filters, custom player controls
+- [ ] Recommend relevant radio stations alongside news stories
+- [ ] Share buttons (WhatsApp, copy link)
+- [ ] Trust features: news / opinion / sponsored labels, author pages, corrections policy
+- [ ] Southeast Nigeria coverage with state pages (Anambra, Enugu, Ebonyi, Imo, Abia)
+- [ ] "Naija Explained" section for simple explanations of national issues
+- [ ] Dark mode
+- [ ] Reading history and personalised preferences
+- [ ] Real news data source behind `src/data/source.ts`
+- [ ] Server-side or static rendering for SEO and link previews
+- [ ] Breaking-news notifications
+
+## What I learned building this
+
+- Installing a testing library is not the same as registering it: Vitest needed a setup file before the jest-dom matchers worked.
+- Components that contain links need a router in their tests, so one shared `renderWithProviders` helper beats patching every test.
+- Debouncing is a small hook with a clean-up function, and testing it is easiest with fake timers.
+- Lifting state into a React Context, and placing the player outside the routed pages, is what makes audio survive navigation.
+- Running the production build (`npm run build`) catches type errors that the test runner does not.
+
+## Author
+
+**Idenyi Chibudom Hope** - [LinkedIn](https://www.linkedin.com/in/chibudom-idenyi-021a19383) - [GitHub](https://github.com/Hope-022)
+
+## Disclaimer
+
+Naija Wire is an independent portfolio project. Sample articles and listings are placeholders and are not real news. It is not affiliated with any news organisation or radio station.
