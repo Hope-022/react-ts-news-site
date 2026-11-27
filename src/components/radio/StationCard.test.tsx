@@ -13,9 +13,17 @@ const station: RadioStation = {
   streamUrl: "https://example.com/live",
 };
 
+const baseProps = {
+  station,
+  isPlaying: false,
+  isFavourite: false,
+  onPlay: () => {},
+  onToggleFavourite: () => {},
+};
+
 describe("StationCard", () => {
   it("shows the name, frequency and location", () => {
-    render(<StationCard station={station} isPlaying={false} onPlay={() => {}} />);
+    render(<StationCard {...baseProps} />);
     expect(screen.getByText("Test FM")).toBeInTheDocument();
     expect(screen.getByText(/99\.9 FM · Ikeja, Lagos/)).toBeInTheDocument();
   });
@@ -23,18 +31,28 @@ describe("StationCard", () => {
   it("calls onPlay with the station when Listen is clicked", async () => {
     const user = userEvent.setup();
     const onPlay = vi.fn();
-    render(<StationCard station={station} isPlaying={false} onPlay={onPlay} />);
+    render(<StationCard {...baseProps} onPlay={onPlay} />);
     await user.click(screen.getByRole("button", { name: "Listen to Test FM" }));
     expect(onPlay).toHaveBeenCalledWith(station);
   });
 
   it("is disabled when the station has no stream", () => {
-    render(<StationCard station={{ ...station, streamUrl: "" }} isPlaying={false} onPlay={() => {}} />);
+    render(<StationCard {...baseProps} station={{ ...station, streamUrl: "" }} />);
     expect(screen.getByRole("button", { name: "Listen to Test FM" })).toBeDisabled();
   });
 
-  it("shows a Playing state", () => {
-    render(<StationCard station={station} isPlaying={true} onPlay={() => {}} />);
-    expect(screen.getByRole("button")).toHaveTextContent("Playing");
+  it("shows Stop when this section is playing", () => {
+    render(<StationCard {...baseProps} isPlaying={true} />);
+    expect(screen.getByRole("button", { name: "Stop Test FM" })).toHaveTextContent("Stop");
+  });
+
+  it("shows whether it is a favourite and toggles it", async () => {
+    const user = userEvent.setup();
+    const onToggleFavourite = vi.fn();
+    render(<StationCard {...baseProps} isFavourite={true} onToggleFavourite={onToggleFavourite} />);
+    const heart = screen.getByRole("button", { name: "Favourite Test FM" });
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    await user.click(heart);
+    expect(onToggleFavourite).toHaveBeenCalled();
   });
 });

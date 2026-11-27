@@ -5,6 +5,10 @@ export interface RadioContextValue {
   current: RadioStation | null;
   play: (station: RadioStation) => void;
   stop: () => void;
+   favouriteIds: string[];
+  isFavourite: (id: string) => boolean;
+  toggleFavourite: (id: string) => void;
+  recentIds: string[];
 }
 
 export const RadioContext = createContext<RadioContextValue | null>(null);

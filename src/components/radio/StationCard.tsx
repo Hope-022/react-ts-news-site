@@ -1,17 +1,26 @@
+import { Heart } from "lucide-react";
 import type { RadioStation } from "../../types/radioStation";
 
 interface StationCardProps {
   station: RadioStation;
   isPlaying: boolean;
+  isFavourite: boolean;
   onPlay: (station: RadioStation) => void;
+  onToggleFavourite: () => void;
 }
 
-export function StationCard({ station, isPlaying, onPlay }: StationCardProps) {
+export function StationCard({
+  station,
+  isPlaying,
+  isFavourite,
+  onPlay,
+  onToggleFavourite,
+}: StationCardProps) {
   const canPlay = Boolean(station.streamUrl);
 
   return (
-    <article className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
-      <div>
+    <article className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4">
+      <div className="min-w-0 flex-1">
         <h3 className="font-semibold">{station.name}</h3>
         <p className="text-sm text-gray-600">
           {station.frequency} FM · {station.city}, {station.state}
@@ -19,12 +28,21 @@ export function StationCard({ station, isPlaying, onPlay }: StationCardProps) {
       </div>
       <button
         type="button"
+        onClick={onToggleFavourite}
+        aria-pressed={isFavourite}
+        aria-label={`Favourite ${station.name}`}
+        className={`shrink-0 hover:text-red-600 ${isFavourite ? "text-red-600" : "text-gray-400"}`}
+      >
+        <Heart size={20} fill={isFavourite ? "currentColor" : "none"} />
+      </button>
+      <button
+        type="button"
         onClick={() => onPlay(station)}
         disabled={!canPlay}
-        aria-label={`Listen to ${station.name}`}
+        aria-label={isPlaying ? `Stop ${station.name}` : `Listen to ${station.name}`}
         className="shrink-0 rounded-full bg-lime-400 px-4 py-2 text-sm font-bold text-gray-900 disabled:bg-gray-200 disabled:text-gray-500"
       >
-        {isPlaying ? "Playing" : canPlay ? "Listen" : "Unavailable"}
+        {isPlaying ? "Stop" : canPlay ? "Listen" : "Unavailable"}
       </button>
     </article>
   );

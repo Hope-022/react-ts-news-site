@@ -1,13 +1,14 @@
 import type { ChangeEvent, ReactNode } from "react";
-import { StationCard } from "../components/radio/StationCard";
+import { StationSection } from "../components/radio/StationSection";
 import { useRadio } from "../context/radioContext";
 import { useRadioStations } from "../hooks/useRadioStations";
 import { useUrlQuery } from "../hooks/useUrlQuery";
+import type { RadioStation } from "../types/radioStation";
 
 export function RadioPage() {
   const { text, query, setSearchText, isWaiting } = useUrlQuery();
   const { data: stations, isLoading, isError } = useRadioStations(query);
-  const { current, play } = useRadio();
+  const { favouriteIds, recentIds } = useRadio();
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     setSearchText(event.target.value);
@@ -25,17 +26,22 @@ export function RadioPage() {
       </p>
     );
   } else {
+    const showPersonal = query === "";
+    const favourites = showPersonal
+      ? stations.filter((s) => favouriteIds.includes(s.id))
+      : [];
+    const recent = showPersonal
+      ? recentIds
+          .map((id) => stations.find((s) => s.id === id))
+          .filter((s): s is RadioStation => s !== undefined)
+      : [];
+
     content = (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {stations.map((station) => (
-          <StationCard
-            key={station.id}
-            station={station}
-            isPlaying={current?.id === station.id}
-            onPlay={play}
-          />
-        ))}
-      </div>
+      <>
+        {favourites.length > 0 && <StationSection title="Your favourites" stations={favourites} />}
+        {recent.length > 0 && <StationSection title="Recently played" stations={recent} />}
+        <StationSection title={showPersonal ? "All stations" : "Results"} stations={stations} />
+      </>
     );
   }
 

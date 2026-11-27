@@ -13,25 +13,62 @@ const station: RadioStation = {
   streamUrl: "https://example.com/live",
 };
 
+function setup(isFavourite = false) {
+  const onToggleFavourite = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <RadioPlayer
+      station={station}
+      isFavourite={isFavourite}
+      onToggleFavourite={onToggleFavourite}
+      onClose={onClose}
+    />
+  );
+  const audio = document.querySelector("audio") as HTMLAudioElement;
+  return { audio, onToggleFavourite, onClose, user: userEvent.setup() };
+}
+
 describe("RadioPlayer", () => {
   it("shows what is playing and points the audio at the stream", () => {
-    render(<RadioPlayer station={station} onClose={() => {}} />);
+    const { audio } = setup();
     expect(screen.getByRole("region", { name: "Radio player" })).toBeInTheDocument();
     expect(screen.getByText(/Test FM · 99\.9 FM/)).toBeInTheDocument();
-    expect(document.querySelector("audio")).toHaveAttribute("src", station.streamUrl);
+    expect(audio).toHaveAttribute("src", station.streamUrl);
   });
 
-  it("calls onClose when Close is clicked", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(<RadioPlayer station={station} onClose={onClose} />);
-    await user.click(screen.getByRole("button", { name: "Close" }));
+  it("shows Pause while playing and pauses when clicked", async () => {
+    const { audio, user } = setup();
+    fireEvent.playing(audio);
+    expect(screen.getByText("Now playing")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+
+  it("offers Play when paused and starts the stream again when clicked", async () => {
+    const { audio, user } = setup();
+    fireEvent.pause(audio);
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+  });
+
+  it("calls onClose when Close player is clicked", async () => {
+    const { onClose, user } = setup();
+    await user.click(screen.getByRole("button", { name: "Close player" }));
     expect(onClose).toHaveBeenCalled();
   });
 
-    it("shows a message when the stream fails to load", () => {
-    render(<RadioPlayer station={station} onClose={() => {}} />);
-    fireEvent.error(document.querySelector("audio") as HTMLAudioElement);
+  it("shows the favourite state and toggles it", async () => {
+    const { onToggleFavourite, user } = setup(true);
+    const heart = screen.getByRole("button", { name: "Favourite Test FM" });
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    await user.click(heart);
+    expect(onToggleFavourite).toHaveBeenCalled();
+  });
+
+  it("shows a message when the stream fails to load", () => {
+    const { audio } = setup();
+    fireEvent.error(audio);
     expect(screen.getByRole("alert")).toHaveTextContent(/isn't available right now/i);
   });
 });

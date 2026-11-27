@@ -45,7 +45,7 @@ describe("GlobalRadioPlayer", () => {
     renderApp();
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.getByRole("region", { name: "Radio player" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getByRole("button", { name: "Close player" }));
     expect(screen.queryByRole("region", { name: "Radio player" })).not.toBeInTheDocument();
   });
 

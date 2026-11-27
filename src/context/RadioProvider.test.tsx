@@ -13,6 +13,7 @@ const station: RadioStation = {
   state: "Lagos",
   streamUrl: "https://example.com/live",
 };
+const other: RadioStation = { ...station, id: "s2", name: "Other FM" };
 
 function wrapper({ children }: { children: ReactNode }) {
   return <RadioProvider>{children}</RadioProvider>;
@@ -30,6 +31,23 @@ describe("RadioProvider", () => {
     expect(result.current.current).toEqual(station);
     act(() => result.current.stop());
     expect(result.current.current).toBeNull();
+  });
+
+  it("remembers favourites", () => {
+    const { result } = renderHook(() => useRadio(), { wrapper });
+    act(() => result.current.toggleFavourite("s1"));
+    expect(result.current.isFavourite("s1")).toBe(true);
+    expect(result.current.favouriteIds).toEqual(["s1"]);
+    act(() => result.current.toggleFavourite("s1"));
+    expect(result.current.isFavourite("s1")).toBe(false);
+  });
+
+  it("records recently played stations, newest first, without duplicates", () => {
+    const { result } = renderHook(() => useRadio(), { wrapper });
+    act(() => result.current.play(station));
+    act(() => result.current.play(other));
+    act(() => result.current.play(station));
+    expect(result.current.recentIds).toEqual(["s1", "s2"]);
   });
 
   it("throws a clear error when used outside the provider", () => {
