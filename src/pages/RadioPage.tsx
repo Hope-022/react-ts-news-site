@@ -16,9 +16,9 @@ export function RadioPage() {
 
   let content: ReactNode;
   if (isWaiting || isLoading) {
-    content = <p className="text-gray-500">Loading stations...</p>;
+    content = <p className="text-bottle/75">Loading stations...</p>;
   } else if (isError || !stations) {
-    content = <p className="text-red-600">Could not load stations.</p>;
+    content = <p className="text-vermilion-deep">Could not load stations.</p>;
   } else if (stations.length === 0) {
     content = (
       <p>
@@ -48,14 +48,14 @@ export function RadioPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="text-2xl font-bold">Radio</h1>
-      <p className="mt-1 text-gray-600">Find and listen to stations across Nigeria.</p>
+      <p className="mt-1 text-bottle/75">Find and listen to stations across Nigeria.</p>
       <input
         type="search"
         value={text}
         onChange={handleChange}
         placeholder="Search by name, frequency (e.g. 94.1) or state..."
         aria-label="Search stations"
-        className="mt-4 w-full rounded-md border border-gray-300 px-4 py-3 text-base focus:border-green-800 focus:outline-none"
+        className="mt-4 w-full rounded-md border border-bottle/20 px-4 py-3 text-base focus:border-bottle focus:outline-none"
       />
       <div className="mt-6" aria-live="polite">
         {content}

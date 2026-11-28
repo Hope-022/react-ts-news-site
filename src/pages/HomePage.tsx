@@ -10,7 +10,7 @@ export function HomePage() {
   const { data, isLoading, isError } = useArticles();
 
   if (isLoading) return <p className="p-4">Loading stories...</p>;
-  if (isError || !data) return <p className="p-4 text-red-600">Could not load stories.</p>;
+  if (isError || !data) return <p className="p-4 text-vermilion-deep">Could not load stories.</p>;
   if (data.length === 0) return <p className="p-4">No stories yet.</p>;
 
   const articles = sortNewestFirst(data);
@@ -27,10 +27,10 @@ export function HomePage() {
             <HeroStory article={lead} />
           </div>
           <div>
-            <h2 className="border-b border-gray-200 pb-2 text-xs font-bold uppercase text-gray-500">
+            <h2 className="border-b border-bottle/20 pb-2 text-xs font-bold uppercase text-bottle/75">
               Latest
             </h2>
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-bottle/10">
               {rest.slice(0, 5).map((article) => (
                 <li key={article.id}>
                   <ArticleListItem article={article} />

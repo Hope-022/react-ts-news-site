@@ -17,9 +17,9 @@ export function HeroStory({ article }: HeroStoryProps) {
           className="h-64 w-full rounded-lg object-cover md:h-80"
         />
       ) : (
-        <div className="h-64 rounded-lg bg-gray-100 md:h-80" />
+        <div className="h-64 rounded-lg bg-bottle/10 md:h-80" />
       )}
-      <span className="mt-3 block text-xs font-bold uppercase text-red-600">
+      <span className="mt-3 block text-xs font-bold uppercase text-vermilion-deep">
         {getCategoryLabel(article.category)}
       </span>
       <h2 className="mt-1 text-2xl font-bold leading-tight md:text-3xl">
@@ -27,8 +27,8 @@ export function HeroStory({ article }: HeroStoryProps) {
           {article.title}
         </Link>
       </h2>
-      <p className="mt-2 text-gray-600">{article.excerpt}</p>
-      <p className="mt-2 text-xs text-gray-500">{timeAgo(article.publishedAt)}</p>
+      <p className="mt-2 text-bottle/75">{article.excerpt}</p>
+      <p className="mt-2 text-xs text-bottle/75">{timeAgo(article.publishedAt)}</p>
     </article>
   );
 }

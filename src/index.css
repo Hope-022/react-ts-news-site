@@ -1,1 +1,16 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@theme {
+  --color-bottle: #0f372b;
+  --color-bone: #efe7da;
+  --color-vermilion: #e8392b;
+  --color-vermilion-deep: #c42a1d;
+  --font-display: "Archivo Black", "Arial Black", Impact, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-bottle);
+  }
+}

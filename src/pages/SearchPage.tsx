@@ -14,12 +14,12 @@ export function SearchPage() {
   let content: ReactNode;
   if (text.trim() === "") {
     content = (
-      <p className="text-gray-500">Type to search stories, authors or categories.</p>
+      <p className="text-bottle/75">Type to search stories, authors or categories.</p>
     );
   } else if (isWaiting || isLoading) {
-    content = <p className="text-gray-500">Searching...</p>;
+    content = <p className="text-bottle/75">Searching...</p>;
   } else if (isError || !results) {
-    content = <p className="text-red-600">Could not search right now.</p>;
+    content = <p className="text-vermilion-deep">Could not search right now.</p>;
   } else if (results.length === 0) {
     content = (
       <p>
@@ -29,7 +29,7 @@ export function SearchPage() {
   } else {
     content = (
       <>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-bottle/75">
           {results.length} {results.length === 1 ? "story" : "stories"} found for{" "}
           <strong>{query}</strong>
         </p>
@@ -52,7 +52,7 @@ export function SearchPage() {
         placeholder="Search stories, authors, categories..."
         aria-label="Search stories"
         autoFocus
-        className="mt-4 w-full rounded-md border border-gray-300 px-4 py-3 text-base focus:border-green-800 focus:outline-none"
+        className="mt-4 w-full rounded-md border border-bottle/20 px-4 py-3 text-base focus:border-bottle focus:outline-none"
       />
       <div className="mt-6" aria-live="polite">
         {content}

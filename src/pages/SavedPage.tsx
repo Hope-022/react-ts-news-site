@@ -8,7 +8,7 @@ export function SavedPage() {
   const { data, isLoading, isError } = useArticles();
 
   if (isLoading) return <p className="p-4">Loading saved stories...</p>;
-  if (isError || !data) return <p className="p-4 text-red-600">Could not load stories.</p>;
+  if (isError || !data) return <p className="p-4 text-vermilion-deep">Could not load stories.</p>;
 
   const articles = saved
     .map((slug) => data.find((a) => a.slug === slug))
@@ -18,11 +18,11 @@ export function SavedPage() {
     <main className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-2xl font-bold">Saved stories</h1>
       {articles.length === 0 ? (
-        <p className="mt-6 text-gray-500">
+        <p className="mt-6 text-bottle/75">
           Nothing saved yet. Tap Save on a story to keep it here.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-gray-100">
+        <ul className="mt-4 divide-y divide-bottle/10">
           {articles.map((article) => (
             <li key={article.id} className="flex items-start justify-between gap-3">
               <div className="flex-1">
@@ -32,7 +32,7 @@ export function SavedPage() {
                 type="button"
                 onClick={() => toggle(article.slug)}
                 aria-label={`Remove ${article.title} from saved`}
-                className="py-3 text-sm text-gray-500 hover:text-red-600"
+                className="py-3 text-sm text-bottle/75 hover:text-vermilion-deep"
               >
                 Remove
               </button>

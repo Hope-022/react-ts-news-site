@@ -12,7 +12,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-gray-200 bg-white md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-bottle/20 bg-bone md:hidden"
     >
       {ITEMS.map(({ to, label, icon: Icon, end }) => (
         <NavLink
@@ -21,7 +21,7 @@ export function BottomNav() {
           end={end}
           className={({ isActive }) =>
             `flex flex-1 flex-col items-center justify-center gap-0.5 text-xs ${
-              isActive ? "font-semibold text-green-800" : "text-gray-500"
+              isActive ? "font-semibold text-bottle" : "text-bottle/75"
             }`
           }
         >

@@ -43,14 +43,14 @@ export function RadioPlayer({
     <div
       role="region"
       aria-label="Radio player"
-      className="fixed inset-x-0 bottom-14 z-50 border-t border-green-700 bg-green-900 px-4 py-3 text-white md:bottom-0"
+      className="fixed inset-x-0 bottom-14 z-50 border-t border-bone/20 bg-bottle px-4 py-3 text-white md:bottom-0"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <button
           type="button"
           onClick={togglePlay}
           aria-label={status === "playing" ? "Pause" : "Play"}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime-400 text-gray-900"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime-400 text-bottle"
         >
           {status === "playing" ? <Pause size={20} /> : <Play size={20} />}
         </button>

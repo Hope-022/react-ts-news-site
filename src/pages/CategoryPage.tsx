@@ -11,7 +11,7 @@ function CategoryArticles({ slug }: { slug: string }) {
   const label = getCategoryLabel(slug);
 
   if (isLoading) return <p className="p-4">Loading {label} stories...</p>;
-  if (isError || !articles) return <p className="p-4 text-red-600">Could not load stories.</p>;
+  if (isError || !articles) return <p className="p-4 text-vermilion-deep">Could not load stories.</p>;
 
   const visible = articles.slice(0, visibleCount);
   const hasMore = visible.length < articles.length;
@@ -20,7 +20,7 @@ function CategoryArticles({ slug }: { slug: string }) {
     <main className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="text-2xl font-bold">{label}</h1>
       {articles.length === 0 ? (
-        <p className="mt-6 text-gray-500">No {label} stories yet.</p>
+        <p className="mt-6 text-bottle/75">No {label} stories yet.</p>
       ) : (
         <>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -29,14 +29,14 @@ function CategoryArticles({ slug }: { slug: string }) {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-bottle/75">
               Showing {visible.length} of {articles.length} stories
             </p>
             {hasMore && (
               <button
                 type="button"
                 onClick={() => setVisibleCount((count) => count + ARTICLES_PER_LOAD)}
-                className="mt-3 rounded-md border border-red-600 px-6 py-2 text-sm font-semibold text-red-600 hover:bg-red-600 hover:text-white"
+                className="mt-3 rounded-md border border-vermilion-deep px-6 py-2 text-sm font-semibold text-vermilion-deep hover:bg-vermilion-deep hover:text-white"
               >
                 Load more
               </button>
@@ -55,7 +55,7 @@ export function CategoryPage() {
     return (
       <main className="mx-auto max-w-6xl px-4 py-6">
         <p>Category not found.</p>
-        <Link to="/" className="text-green-800 underline">Back to home</Link>
+        <Link to="/" className="text-bottle underline">Back to home</Link>
       </main>
     );
   }

@@ -19,15 +19,15 @@ export function ArticleCard({ article }: ArticleCardProps) {
           className="h-36 w-full rounded-lg object-cover"
         />
       ) : (
-        <div className="h-36 rounded-lg bg-gray-100" />
+        <div className="h-36 rounded-lg bg-bottle/10" />
       )}
-      <span className="text-xs font-bold uppercase text-red-600">{categoryLabel}</span>
+      <span className="text-xs font-bold uppercase text-vermilion-deep">{categoryLabel}</span>
 <h3 className="text-base font-semibold leading-snug">
   <Link to={`/article/${article.slug}`} className="hover:underline">
     {article.title}
   </Link>
 </h3>
-      <p className="text-xs text-gray-500">{timeAgo(article.publishedAt)}</p>
+      <p className="text-xs text-bottle/75">{timeAgo(article.publishedAt)}</p>
     </article>
   );
 }

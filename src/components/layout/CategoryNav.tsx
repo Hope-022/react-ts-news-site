@@ -15,24 +15,24 @@ export function CategoryNav({ activeSlug }: CategoryNavProps) {
   ];
 
   return (
-    <nav className="relative border-b border-gray-200">
-      <div className="flex gap-5 overflow-x-auto whitespace-nowrap px-4 py-2.5 snap-x snap-mandatory md:overflow-visible md:flex-wrap md:gap-6">
+    <nav className="relative bg-bottle">
+      <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto whitespace-nowrap px-4 pt-2.5 md:flex-wrap md:gap-6 md:overflow-visible">
         {allItems.map((item) => (
           <Link
             key={item.slug}
             to={pathForCategory(item.slug)}
             aria-current={item.slug === activeSlug ? "page" : undefined}
-            className={`snap-start text-xs font-semibold uppercase tracking-wide pb-1 border-b-2 ${
+            className={`snap-start border-b-[3px] pb-2 text-xs font-semibold uppercase tracking-wide${
               item.slug === activeSlug
-                ? "text-green-800 border-green-800"
-                : "text-gray-800 border-transparent"
+                   ? "border-vermilion text-bone"
+                : "border-transparent text-bone/75 hover:text-bone"
             }`}
           >
             {item.label}
           </Link>
         ))}
       </div>
-      <div className="pointer-events-none absolute right-0 top-0 h-full w-10 bg-gradient-to-l from-white to-transparent md:hidden" />
+      <div className="pointer-events-none absolute right-0 top-0 h-full w-10 bg-linear-to-l from-bottle to-transparent md:hidden" />
     </nav>
   );
 }

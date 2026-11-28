@@ -13,10 +13,10 @@ export function ArticleListItem({ article }: ArticleListItemProps) {
       {article.imageUrl ? (
         <img src={article.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
       ) : (
-        <div className="h-14 w-20 shrink-0 rounded-md bg-gray-100" />
+        <div className="h-14 w-20 shrink-0 rounded-md bg-bottle/10" />
       )}
       <div>
-        <span className="text-xs font-bold uppercase text-green-800">
+        <span className="text-xs font-bold uppercase text-bottle">
           {getCategoryLabel(article.category)}
         </span>
         <h3 className="text-sm font-semibold leading-snug">
@@ -24,7 +24,7 @@ export function ArticleListItem({ article }: ArticleListItemProps) {
             {article.title}
           </Link>
         </h3>
-        <p className="text-xs text-gray-500">{timeAgo(article.publishedAt)}</p>
+        <p className="text-xs text-bottle/75">{timeAgo(article.publishedAt)}</p>
       </div>
     </article>
   );
