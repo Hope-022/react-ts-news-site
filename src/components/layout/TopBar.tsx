@@ -1,4 +1,4 @@
-import { Bell } from "lucide-react";
+import { NotificationsButton } from "./NotificationsButton";
 
 export function TopBar() {
   const today = new Date().toLocaleDateString("en-NG", {
@@ -9,14 +9,13 @@ export function TopBar() {
   });
 
   return (
-    <div className="hidden md:flex items-center justify-between px-4 py-1.5 text-xs border-b border-gray-100">
+    <div className="hidden items-center justify-between border-b border-bottle/15 px-4 py-1.5 text-xs md:flex">
       <span className="text-bottle/75">{today}</span>
       <div className="flex items-center gap-6">
-        <button className="flex items-center gap-1 text-bottle font-medium">
-          <Bell size={14} />
-          Manage Notifications
+        <NotificationsButton />
+        <button type="button" className="font-semibold text-bottle">
+          Subscribe
         </button>
-        <button className="text-bottle font-semibold">Subscribe</button>
       </div>
     </div>
   );
