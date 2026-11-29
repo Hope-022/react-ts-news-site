@@ -1,60 +1,74 @@
-import { screen , within} from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
 import { RadioPage } from "./RadioPage";
 import { renderWithProviders } from "../test/renderWithProviders";
+import { stubRadioBrowser } from "../test/radioBrowserFixtures";
 
-function setup() {
+async function setup() {
+  stubRadioBrowser();
   renderWithProviders(<RadioPage />, { route: "/radio" });
+  await screen.findByText("Ogene 98.3 FM");
   return userEvent.setup();
 }
 
+const searchbox = () => screen.getByRole("searchbox", { name: /search stations/i });
+
 describe("RadioPage", () => {
-  it("lists the stations", async () => {
-    setup();
-    expect(await screen.findByText("Naija Wire Radio")).toBeInTheDocument();
-    expect(screen.getByText("Northern Pulse FM")).toBeInTheDocument();
+  it("lists the featured station and the cleaned directory", async () => {
+    await setup();
+    expect(screen.getByText("Agidigbo 88.7 FM")).toBeInTheDocument();
+    expect(screen.getByText("1Radio Ikwerre")).toBeInTheDocument();
+    expect(screen.getAllByText("Afrobeats Gospel Radio")).toHaveLength(1);
+    expect(screen.queryByText("Adamimogo FM")).not.toBeInTheDocument();
   });
 
   it("finds a station by frequency", async () => {
-    const user = setup();
-    await user.type(screen.getByRole("searchbox", { name: /search stations/i }), "94.1");
-    expect(await screen.findByText("Naija Wire Radio")).toBeInTheDocument();
-    expect(screen.queryByText("Northern Pulse FM")).not.toBeInTheDocument();
+    const user = await setup();
+    await user.type(searchbox(), "88.7");
+    expect(screen.getByText("Agidigbo 88.7 FM")).toBeInTheDocument();
+    expect(screen.queryByText("Ogene 98.3 FM")).not.toBeInTheDocument();
   });
 
   it("finds stations by state", async () => {
-    const user = setup();
-    await user.type(screen.getByRole("searchbox"), "lagos");
-    expect(await screen.findByText("Lagos City Beat")).toBeInTheDocument();
-    expect(screen.getByText("Naija Wire Radio")).toBeInTheDocument();
-    expect(screen.queryByText("Northern Pulse FM")).not.toBeInTheDocument();
+    const user = await setup();
+    await user.type(searchbox(), "rivers");
+    expect(screen.getByText("1Radio Ikwerre")).toBeInTheDocument();
+    expect(screen.queryByText("Agidigbo 88.7 FM")).not.toBeInTheDocument();
+  });
+
+  it("finds stations by genre", async () => {
+    const user = await setup();
+    await user.type(searchbox(), "gospel");
+    expect(screen.getByText("Afrobeats Gospel Radio")).toBeInTheDocument();
+    expect(screen.queryByText("1Radio Ikwerre")).not.toBeInTheDocument();
   });
 
   it("says when nothing matches", async () => {
-    const user = setup();
-    await user.type(screen.getByRole("searchbox"), "zzzz");
-    expect(await screen.findByText(/no stations found/i)).toBeInTheDocument();
+    const user = await setup();
+    await user.type(searchbox(), "zzzz");
+    expect(screen.getByText(/no stations found/i)).toBeInTheDocument();
   });
 
-  it("disables Listen for stations that have no stream yet", async () => {
-    setup();
-    expect(
-      await screen.findByRole("button", { name: /listen to naija wire radio/i })
-    ).toBeDisabled();
+  it("credits Radio Browser", async () => {
+    await setup();
+    expect(screen.getByRole("link", { name: "Radio Browser" })).toHaveAttribute(
+      "href",
+      "https://www.radio-browser.info"
+    );
   });
 
-    it("moves a favourited station into a favourites section", async () => {
-    const user = setup();
-    await user.click(await screen.findByRole("button", { name: "Favourite Naija Wire Radio" }));
+  it("moves a favourited station into a favourites section", async () => {
+    const user = await setup();
+    await user.click(screen.getByRole("button", { name: "Favourite Ogene 98.3 FM" }));
     const section = screen.getByRole("region", { name: "Your favourites" });
-    expect(within(section).getByText("Naija Wire Radio")).toBeInTheDocument();
+    expect(within(section).getByText("Ogene 98.3 FM")).toBeInTheDocument();
   });
 
   it("lists recently played stations", async () => {
-    localStorage.setItem("naija-wire:recent-stations", JSON.stringify(["2"]));
-    setup();
-    const section = await screen.findByRole("region", { name: "Recently played" });
-    expect(within(section).getByText("Capital Beat FM")).toBeInTheDocument();
+    localStorage.setItem("naija-wire:recent-stations", JSON.stringify(["rb-u2"]));
+    await setup();
+    const section = screen.getByRole("region", { name: "Recently played" });
+    expect(within(section).getByText("1Radio Ikwerre")).toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@ import mockArticles from "./mock/articles.json";
 import { matchesQuery } from "../utils/matchesQuery";
 import mockStations from "./mock/radioStations.json";
 import type { RadioStation } from "../types/radioStation";
-import { matchesTerms } from "../utils/matchesTerms";
+import { fetchDirectoryStations } from "./api/radioBrowser";
 
 export async function getArticles(): Promise<Article[]> {
   return mockArticles as Article[];
@@ -22,10 +22,12 @@ export async function searchArticles(query: string): Promise<Article[]> {
   return (mockArticles as Article[]).filter((a) => matchesQuery(a, query));
 }
 
-export async function getRadioStations(query = ""): Promise<RadioStation[]> {
-  const stations = mockStations as RadioStation[];
-  if (!query.trim()) return stations;
-  return stations.filter((s) =>
-    matchesTerms([s.name, s.frequency, `${s.frequency} FM`, s.city, s.state].join(" "), query)
-  );
+export async function getRadioStations(): Promise<RadioStation[]> {
+  const featured = (mockStations as RadioStation[]).map((s) => ({ ...s, featured: true }));
+  try {
+    const directory = await fetchDirectoryStations(featured);
+    return [...featured, ...directory];
+  } catch {
+    return featured;
+  }
 }

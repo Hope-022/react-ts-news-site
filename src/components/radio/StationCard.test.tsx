@@ -46,6 +46,18 @@ describe("StationCard", () => {
     expect(screen.getByRole("button", { name: "Stop Test FM" })).toHaveTextContent("Stop");
   });
 
+    it("shows a Featured label for featured stations", () => {
+    render(<StationCard {...baseProps} station={{ ...station, featured: true }} />);
+    expect(screen.getByText("Featured")).toBeInTheDocument();
+  });
+
+  it("copes with a station that has no frequency or city", () => {
+    render(
+      <StationCard {...baseProps} station={{ ...station, frequency: undefined, city: undefined, state: "Rivers" }} />
+    );
+    expect(screen.getByText("Rivers")).toBeInTheDocument();
+  });
+  
   it("shows whether it is a favourite and toggles it", async () => {
     const user = userEvent.setup();
     const onToggleFavourite = vi.fn();

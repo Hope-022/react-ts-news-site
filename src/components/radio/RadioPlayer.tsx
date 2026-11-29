@@ -55,9 +55,12 @@ export function RadioPlayer({
           {status === "playing" ? <Pause size={20} /> : <Play size={20} />}
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase text-lime-300">{STATUS_LABEL[status]}</p>
+          <p className="text-xs font-bold uppercase text-lime-300">
+            {STATUS_LABEL[status]}
+          </p>
           <p className="truncate font-semibold">
-            {station.name} · {station.frequency} FM
+            {station.name}
+            {station.frequency && ` · ${station.frequency} FM`}
           </p>
         </div>
         <button
@@ -80,8 +83,8 @@ export function RadioPlayer({
       </div>
       {status === "error" && (
         <p role="alert" className="mx-auto mt-2 max-w-6xl text-sm text-red-200">
-          Sorry, this station isn't available right now. Please try again later or
-          pick another station.
+          Sorry, this station isn't available right now. Please try again later
+          or pick another station.
         </p>
       )}
       <audio

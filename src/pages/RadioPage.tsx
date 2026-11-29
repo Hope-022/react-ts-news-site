@@ -1,4 +1,5 @@
 import type { ChangeEvent, ReactNode } from "react";
+import { PagedStationSection } from "../components/radio/PagedStationSection";
 import { StationSection } from "../components/radio/StationSection";
 import { useRadio } from "../context/radioContext";
 import { useRadioStations } from "../hooks/useRadioStations";
@@ -6,7 +7,8 @@ import { useUrlQuery } from "../hooks/useUrlQuery";
 import type { RadioStation } from "../types/radioStation";
 
 export function RadioPage() {
-  const { text, query, setSearchText, isWaiting } = useUrlQuery();
+  const { text, setSearchText } = useUrlQuery();
+  const query = text.trim();
   const { data: stations, isLoading, isError } = useRadioStations(query);
   const { favouriteIds, recentIds } = useRadio();
 
@@ -15,7 +17,7 @@ export function RadioPage() {
   }
 
   let content: ReactNode;
-  if (isWaiting || isLoading) {
+  if (isLoading) {
     content = <p className="text-bottle/75">Loading stations...</p>;
   } else if (isError || !stations) {
     content = <p className="text-vermilion-deep">Could not load stations.</p>;
@@ -40,7 +42,11 @@ export function RadioPage() {
       <>
         {favourites.length > 0 && <StationSection title="Your favourites" stations={favourites} />}
         {recent.length > 0 && <StationSection title="Recently played" stations={recent} />}
-        <StationSection title={showPersonal ? "All stations" : "Results"} stations={stations} />
+        <PagedStationSection
+          key={query}
+          title={showPersonal ? "All stations" : "Results"}
+          stations={stations}
+        />
       </>
     );
   }
@@ -53,13 +59,20 @@ export function RadioPage() {
         type="search"
         value={text}
         onChange={handleChange}
-        placeholder="Search by name, frequency (e.g. 94.1) or state..."
+        placeholder="Search by name, frequency (e.g. 94.1), state or genre..."
         aria-label="Search stations"
-        className="mt-4 w-full rounded-md border border-bottle/20 px-4 py-3 text-base focus:border-bottle focus:outline-none"
+        className="mt-4 w-full rounded-md border border-bottle/20 bg-white px-4 py-3 text-base focus:border-bottle focus:outline-none"
       />
       <div className="mt-6" aria-live="polite">
         {content}
       </div>
+      <p className="mt-10 text-xs text-bottle/75">
+        Station directory from{" "}
+        <a href="https://www.radio-browser.info" className="underline">
+          Radio Browser
+        </a>
+        , a community database. Stations are listed by their own public streams.
+      </p>
     </main>
   );
 }
