@@ -24,14 +24,17 @@ A news and live-radio web app for Nigeria, built with React and TypeScript. Naij
 - Friendly loading, error, empty and "not found" states throughout
 
 **Radio**
-- Station directory searchable by name, frequency (for example `94.1`), city or state
-- Persistent player: audio keeps playing while you move between pages
-- Clear error message when a stream is unavailable
+- Directory of real Nigerian stations from the community-run Radio Browser database, cleaned (https streams only, duplicates removed, states tidied) and cached
+- Search by name, frequency (for example `94.1`), state or genre
+- Favourite stations and recently played
+- Persistent player with Play/Pause, Favourite and Close that keeps playing while you browse
+- Falls back to featured stations if the directory is unreachable
 
 **Experience**
 - Responsive layout with a mobile bottom navigation bar
 - Semantic HTML and ARIA attributes (landmarks, `aria-current`, `aria-live`, accessible button names)
-
+- Hamburger side menu with every category
+- Brand palette of bottle green, bone and vermilion with a bold display wordmark
 ## Tech stack
 
 | Area | Tools |
@@ -118,7 +121,8 @@ Deployed on Netlify. `netlify.toml` sets the build command and a redirect rule s
 
 ## Roadmap
 
-- [ ] Radio 2.0: favourite stations, recently played, station profile pages, genre and city filters, custom player controls
+- [x] Radio: favourites, recently played, custom player controls and a real station directory
+- [ ] Station profile pages and region filters (Southeast first)
 - [ ] Recommend relevant radio stations alongside news stories
 - [ ] Share buttons (WhatsApp, copy link)
 - [ ] Trust features: news / opinion / sponsored labels, author pages, corrections policy
