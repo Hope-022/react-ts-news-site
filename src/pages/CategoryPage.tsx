@@ -4,8 +4,10 @@ import { useCategoryArticles } from "../hooks/useCategoryArticles";
 import { ArticleCard } from "../components/article/ArticleCard";
 import { getCategoryLabel, isKnownCategory } from "../config/categories";
 import { ARTICLES_PER_LOAD } from "../config/site";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 function CategoryArticles({ slug }: { slug: string }) {
+  useDocumentTitle(getCategoryLabel(slug));
   const [visibleCount, setVisibleCount] = useState(ARTICLES_PER_LOAD);
   const { data: articles, isLoading, isError } = useCategoryArticles(slug);
   const label = getCategoryLabel(slug);

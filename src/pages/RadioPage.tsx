@@ -5,12 +5,15 @@ import { useRadio } from "../context/radioContext";
 import { useRadioStations } from "../hooks/useRadioStations";
 import { useUrlQuery } from "../hooks/useUrlQuery";
 import type { RadioStation } from "../types/radioStation";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+
 
 export function RadioPage() {
   const { text, setSearchText } = useUrlQuery();
   const query = text.trim();
   const { data: stations, isLoading, isError } = useRadioStations(query);
   const { favouriteIds, recentIds } = useRadio();
+  useDocumentTitle("Radio");
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     setSearchText(event.target.value);

@@ -5,9 +5,12 @@ import { ArticleListItem } from "../components/article/ArticleListItem";
 import { CategorySection } from "../components/article/CategorySection";
 import { HOME_SECTIONS, SITE_NAME } from "../config/site";
 import { sortNewestFirst } from "../utils/sortNewestFirst";
-
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+  
 export function HomePage() {
   const { data, isLoading, isError } = useArticles();
+
+  useDocumentTitle();
 
   if (isLoading) return <p className="p-4">Loading stories...</p>;
   if (isError || !data) return <p className="p-4 text-vermilion-deep">Could not load stories.</p>;

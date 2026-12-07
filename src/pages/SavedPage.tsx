@@ -2,11 +2,12 @@ import { ArticleListItem } from "../components/article/ArticleListItem";
 import { useArticles } from "../hooks/useArticles";
 import { useBookmarks } from "../hooks/useBookmarks";
 import type { Article } from "../types/article";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function SavedPage() {
   const { saved, toggle } = useBookmarks();
   const { data, isLoading, isError } = useArticles();
-
+  useDocumentTitle("Saved stories");
   if (isLoading) return <p className="p-4">Loading saved stories...</p>;
   if (isError || !data) return <p className="p-4 text-vermilion-deep">Could not load stories.</p>;
 

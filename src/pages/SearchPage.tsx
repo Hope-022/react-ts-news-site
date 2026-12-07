@@ -2,9 +2,11 @@ import type { ChangeEvent, ReactNode } from "react";
 import { ArticleCard } from "../components/article/ArticleCard";
 import { useSearchArticles } from "../hooks/useSearchArticles";
 import { useUrlQuery } from "../hooks/useUrlQuery";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function SearchPage() {
   const { text, query, setSearchText, isWaiting } = useUrlQuery();
+  useDocumentTitle(query ? `Search: ${query}` : "Search");
   const { data: results, isLoading, isError } = useSearchArticles(query);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {

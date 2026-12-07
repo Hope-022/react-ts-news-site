@@ -4,10 +4,12 @@ import { getCategoryLabel } from "../config/categories";
 import { timeAgo } from "../utils/timeAgo";
 import { BookmarkButton } from "../components/article/BookmarkButton";
 import { useBookmarks } from "../hooks/useBookmarks";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function ArticlePage() {
   const { slug } = useParams();
   const { data: article, isLoading, isError } = useArticle(slug);
+  useDocumentTitle(article?.title);
   const { isSaved, toggle } = useBookmarks();
   if (isLoading) return <p className="p-4">Loading story...</p>;
   if (isError) return <p className="p-4 text-vermilion-deep">Could not load this story.</p>;

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { Routes, Route } from "react-router";
 import { describe, it, expect } from "vitest";
 import { ArticlePage } from "./ArticlePage";
@@ -35,5 +35,10 @@ describe("ArticlePage", () => {
     expect(button).toHaveAttribute("aria-pressed", "false");
     await user.click(button);
     expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+    it("sets the page title to the story headline", async () => {
+    renderAt("/article/senate-passes-electoral-reform-bill");
+    await waitFor(() => expect(document.title).toMatch(/^Senate passes/));
   });
 });
