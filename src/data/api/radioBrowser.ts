@@ -2,13 +2,13 @@ import type { RadioStation } from "../../types/radioStation";
 import { extractFrequency } from "../../utils/frequency";
 import { normaliseState } from "../../utils/nigeria";
 
-const SERVERS = [
-  "https://de1.api.radio-browser.info",
-  "https://de2.api.radio-browser.info",
-  "https://fi1.api.radio-browser.info",
-];
+const DISCOVERY_URL = "https://all.api.radio-browser.info/json/servers";
+const FALLBACK_SERVERS = ["https://de1.api.radio-browser.info"];
+const MAX_SERVERS = 3;
 const LIMIT = 400;
-const TIMEOUT_MS = 8000;
+const DISCOVERY_TIMEOUT_MS = 3000;
+const HEDGE_DELAY_MS = 2000;
+const OVERALL_TIMEOUT_MS = 12000;
 
 export interface RawStation {
   stationuuid: string;
@@ -53,23 +53,106 @@ export function cleanStations(raw: RawStation[], featured: RadioStation[] = []):
   return result;
 }
 
-export async function fetchRawStations(): Promise<RawStation[]> {
-  let lastError: unknown = new Error("No radio server available");
-  for (const server of SERVERS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    try {
-      const url = `${server}/json/stations/bycountrycodeexact/NG?hidebroken=true&order=votes&reverse=true&limit=${LIMIT}`;
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) throw new Error(`Radio Browser responded with ${response.status}`);
-      return (await response.json()) as RawStation[];
-    } catch (error) {
-      lastError = error;
-    } finally {
-      clearTimeout(timer);
-    }
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  throw lastError;
+  return copy;
+}
+
+export async function discoverServers(): Promise<string[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DISCOVERY_TIMEOUT_MS);
+  try {
+    const response = await fetch(DISCOVERY_URL, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Server list responded with ${response.status}`);
+    const list = (await response.json()) as { name?: string }[];
+    const servers = [
+      ...new Set(
+        list
+          .map((item) => item.name)
+          .filter((name): name is string => Boolean(name))
+          .map((name) => `https://${name}`)
+      ),
+    ];
+    return servers.length > 0 ? servers : FALLBACK_SERVERS;
+  } catch {
+    return FALLBACK_SERVERS;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function requestStations(server: string, signal: AbortSignal): Promise<RawStation[]> {
+  const url = `${server}/json/stations/bycountrycodeexact/NG?hidebroken=true&order=votes&reverse=true&limit=${LIMIT}`;
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Radio Browser responded with ${response.status}`);
+  return (await response.json()) as RawStation[];
+}
+
+function raceServers(servers: string[], signal: AbortSignal): Promise<RawStation[]> {
+  return new Promise<RawStation[]>((resolve, reject) => {
+    if (servers.length === 0) {
+      reject(new Error("No radio servers to try"));
+      return;
+    }
+
+    let started = 0;
+    let failed = 0;
+    let hedgeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(hedgeTimer);
+        reject(new Error("Radio request timed out"));
+      },
+      { once: true }
+    );
+
+    function startNext() {
+      clearTimeout(hedgeTimer);
+      if (started >= servers.length || signal.aborted) return;
+      const server = servers[started];
+      started += 1;
+
+      requestStations(server, signal).then(
+        (stations) => {
+          clearTimeout(hedgeTimer);
+          resolve(stations);
+        },
+        () => {
+          failed += 1;
+          if (failed >= servers.length) {
+            clearTimeout(hedgeTimer);
+            reject(new Error("Every radio server failed"));
+          } else {
+            startNext();
+          }
+        }
+      );
+
+      if (started < servers.length) {
+        hedgeTimer = setTimeout(startNext, HEDGE_DELAY_MS);
+      }
+    }
+
+    startNext();
+  });
+}
+
+export async function fetchRawStations(servers?: string[]): Promise<RawStation[]> {
+  const candidates = servers ?? shuffle(await discoverServers()).slice(0, MAX_SERVERS);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), OVERALL_TIMEOUT_MS);
+  try {
+    return await raceServers(candidates, controller.signal);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
 }
 
 export async function fetchDirectoryStations(featured: RadioStation[] = []): Promise<RadioStation[]> {

@@ -1,6 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getRadioStations } from "../data/source";
+import { getInstantRadioStations, getRadioStations } from "../data/source";
 import type { RadioStation } from "../types/radioStation";
 import { filterStations } from "../utils/filterStations";
 
@@ -11,11 +11,13 @@ export function useRadioStations(query = "") {
     (all: RadioStation[]) => filterStations(all, query),
     [query]
   );
+  const instant = useMemo(() => getInstantRadioStations(), []);
 
   return useQuery({
     queryKey: ["radioStations"],
     queryFn: getRadioStations,
     staleTime: TEN_MINUTES,
+    placeholderData: instant,
     select,
   });
 }

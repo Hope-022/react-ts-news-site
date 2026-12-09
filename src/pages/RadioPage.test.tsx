@@ -1,14 +1,15 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { RadioPage } from "./RadioPage";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { stubRadioBrowser } from "../test/radioBrowserFixtures";
+import { writeStationCache } from "../data/stationCache";
 
 async function setup() {
   stubRadioBrowser();
   renderWithProviders(<RadioPage />, { route: "/radio" });
-  await screen.findByText("Ogene 98.3 FM");
+  await screen.findAllByText("1Radio Ikwerre");
   return userEvent.setup();
 }
 
@@ -70,5 +71,19 @@ describe("RadioPage", () => {
     await setup();
     const section = screen.getByRole("region", { name: "Recently played" });
     expect(within(section).getByText("1Radio Ikwerre")).toBeInTheDocument();
+  });
+
+    it("shows the featured station straight away while the directory loads", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    renderWithProviders(<RadioPage />, { route: "/radio" });
+    expect(screen.getByText("Ogene 98.3 FM")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/updating/i);
+  });
+
+  it("shows the last saved stations straight away", () => {
+    writeStationCache([{ id: "rb-c1", name: "Cached FM", streamUrl: "https://x.test/c" }]);
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    renderWithProviders(<RadioPage />, { route: "/radio" });
+    expect(screen.getByText("Cached FM")).toBeInTheDocument();
   });
 });

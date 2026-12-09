@@ -11,7 +11,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 export function RadioPage() {
   const { text, setSearchText } = useUrlQuery();
   const query = text.trim();
-  const { data: stations, isLoading, isError } = useRadioStations(query);
+  const { data: stations, isLoading, isError, isPlaceholderData } = useRadioStations(query);
   const { favouriteIds, recentIds } = useRadio();
   useDocumentTitle("Radio");
 
@@ -67,6 +67,11 @@ export function RadioPage() {
         className="mt-4 w-full rounded-md border border-bottle/20 bg-white px-4 py-3 text-base focus:border-bottle focus:outline-none"
       />
       <div className="mt-6" aria-live="polite">
+          {isPlaceholderData && (
+          <p role="status" className="mb-4 text-sm text-bottle/75">
+            Updating the station list...
+          </p>
+        )}
         {content}
       </div>
       <p className="mt-10 text-xs text-bottle/75">
