@@ -12,6 +12,8 @@ import { CategoryPage } from "./pages/CategoryPage";
 import { SearchPage } from "./pages/SearchPage";
 import { RadioPage } from "./pages/RadioPage";
 import { SavedPage } from "./pages/SavedPage";
+import { ErrorBoundary } from "./components/layout/ErrorBoundary";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
 function getActiveSlug(pathname: string): string | undefined {
   if (pathname === "/") return "home";
@@ -29,6 +31,8 @@ function App() {
       <TopBar />
       <Header />
       <CategoryNav activeSlug={getActiveSlug(pathname)} />
+        <ErrorBoundary key={pathname}>
+        <Routes>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/article/:slug" element={<ArticlePage />} />
@@ -38,6 +42,9 @@ function App() {
         <Route path="/saved" element={<SavedPage />} />
         <Route path="*" element={<p className="p-6">Page not found.</p>} />
       </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </ErrorBoundary>
       <Footer />
       <GlobalRadioPlayer />
       <BottomNav />

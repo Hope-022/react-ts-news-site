@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /article/
+Disallow: /search
+Disallow: /saved
+
+Sitemap: https://naija-wire.netlify.app/sitemap.xml

@@ -86,4 +86,15 @@ describe("RadioPage", () => {
     renderWithProviders(<RadioPage />, { route: "/radio" });
     expect(screen.getByText("Cached FM")).toBeInTheDocument();
   });
+
+    it("says so when the full station list could not be loaded, and lets the visitor retry", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<RadioPage />, { route: "/radio" });
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/couldn't load the full station list/i);
+    stubRadioBrowser();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("1Radio Ikwerre")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });

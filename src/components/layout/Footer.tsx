@@ -22,6 +22,9 @@ export function Footer() {
       <p className="mt-8 border-t border-bone/20 pt-4 text-xs text-bone/75">
         © 2020 - {year} {SITE_NAME} Media Limited. All rights reserved.
       </p>
+            <p className="mt-2 text-xs text-bone/75">
+        Naija Wire is a portfolio project. Articles on this site are sample content.
+      </p>
     </footer>
   );
 }

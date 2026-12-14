@@ -11,7 +11,13 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 export function RadioPage() {
   const { text, setSearchText } = useUrlQuery();
   const query = text.trim();
-  const { data: stations, isLoading, isError, isPlaceholderData } = useRadioStations(query);
+  const { data: stations, isLoading, isError, isPlaceholderData, refetch } = useRadioStations(query);
+    const directoryMissing =
+    !isLoading &&
+    !isPlaceholderData &&
+    query === "" &&
+    stations !== undefined &&
+    stations.every((s) => s.featured);
   const { favouriteIds, recentIds } = useRadio();
   useDocumentTitle("Radio");
 
@@ -73,6 +79,15 @@ export function RadioPage() {
           </p>
         )}
         {content}
+
+                {directoryMissing && (
+          <div role="alert" className="mb-4 rounded-md border border-vermilion-deep/40 p-3 text-sm">
+            <p>We couldn't load the full station list right now, so only featured stations are shown.</p>
+            <button type="button" onClick={() => refetch()} className="mt-2 font-semibold underline">
+              Try again
+            </button>
+          </div>
+        )}
       </div>
       <p className="mt-10 text-xs text-bottle/75">
         Station directory from{" "}
