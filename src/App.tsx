@@ -32,7 +32,6 @@ function App() {
       <Header />
       <CategoryNav activeSlug={getActiveSlug(pathname)} />
         <ErrorBoundary key={pathname}>
-        <Routes>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/article/:slug" element={<ArticlePage />} />
@@ -41,7 +40,6 @@ function App() {
         <Route path="/radio" element={<RadioPage />} />
         <Route path="/saved" element={<SavedPage />} />
         <Route path="*" element={<p className="p-6">Page not found.</p>} />
-      </Routes>
         <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </ErrorBoundary>
