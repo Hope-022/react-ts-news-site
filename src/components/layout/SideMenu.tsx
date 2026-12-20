@@ -5,6 +5,8 @@ import { CATEGORIES, RADIO_LINK, type Category } from "../../config/categories";
 import { SITE_NAME } from "../../config/site";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { pathForCategory } from "../../utils/paths";
+import { NotificationsButton } from "./NotificationsButton";
+import { SubscribeButton } from "./SubscribeButton";
 
 interface SideMenuProps {
   open: boolean;
@@ -66,6 +68,12 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
               <Link to="/search" onClick={onClose} className={linkClass}>
                 Search
               </Link>
+            </li>
+                        <li className="border-b border-bone/15 py-3 text-sm font-semibold uppercase tracking-wide">
+              <SubscribeButton />
+            </li>
+            <li className="border-b border-bone/15 py-3 text-sm font-semibold uppercase tracking-wide">
+              <NotificationsButton />
             </li>
           </ul>
         </nav>

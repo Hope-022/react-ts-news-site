@@ -1,4 +1,5 @@
 import { NotificationsButton } from "./NotificationsButton";
+import { SubscribeButton } from "./SubscribeButton";
 
 export function TopBar() {
   const today = new Date().toLocaleDateString("en-NG", {
@@ -13,9 +14,7 @@ export function TopBar() {
       <span className="text-bottle/75">{today}</span>
       <div className="flex items-center gap-6">
         <NotificationsButton />
-        <button type="button" className="font-semibold text-bottle">
-          Subscribe
-        </button>
+        <SubscribeButton />
       </div>
     </div>
   );

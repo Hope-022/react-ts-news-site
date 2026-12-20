@@ -41,4 +41,9 @@ describe("ArticlePage", () => {
     renderAt("/article/senate-passes-electoral-reform-bill");
     await waitFor(() => expect(document.title).toMatch(/^Senate passes/));
   });
+
+    it("offers ways to share the story", async () => {
+    renderAt("/article/senate-passes-electoral-reform-bill");
+    expect(await screen.findByRole("group", { name: "Share this story" })).toBeInTheDocument();
+  });
 });

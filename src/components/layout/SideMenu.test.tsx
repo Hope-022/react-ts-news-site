@@ -41,4 +41,10 @@ describe("SideMenu", () => {
     await user.click(screen.getByRole("link", { name: "Sports" }));
     expect(onClose).toHaveBeenCalled();
   });
+
+    it("offers Subscribe and Manage Notifications, since the top bar is hidden on phones", () => {
+    renderWithProviders(<SideMenu open onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Subscribe" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /manage notifications/i })).toBeInTheDocument();
+  });
 });

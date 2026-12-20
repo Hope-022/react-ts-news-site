@@ -5,6 +5,7 @@ import { timeAgo } from "../utils/timeAgo";
 import { BookmarkButton } from "../components/article/BookmarkButton";
 import { useBookmarks } from "../hooks/useBookmarks";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { ShareButtons } from "../components/article/ShareButtons";
 
 export function ArticlePage() {
   const { slug } = useParams();
@@ -38,6 +39,9 @@ export function ArticlePage() {
   <p className="text-sm text-bottle/75">
     By {article.author} · {timeAgo(article.publishedAt)}
   </p>
+        <div className="mt-4">
+        <ShareButtons title={article.title} url={window.location.href} />
+      </div>
   <BookmarkButton
     isSaved={isSaved(article.slug)}
     onToggle={() => toggle(article.slug)}
