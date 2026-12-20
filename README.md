@@ -1,4 +1,6 @@
 # Naija Wire
+[![CI](https://github.com/Hope-022/react-ts-news-site/actions/workflows/ci.yml/badge.svg)](https://github.com/Hope-022/react-ts-news-site/actions/workflows/ci.yml)
+
 
 A news and live-radio web app for Nigeria, built with React and TypeScript. Naija Wire is inspired by the structure of major Nigerian news websites (breaking news, a long list of categories, search, saved stories) and adds a searchable radio station directory with a player that keeps playing while you browse for your news. 
 
