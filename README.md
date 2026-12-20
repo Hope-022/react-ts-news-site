@@ -1,6 +1,6 @@
 # Naija Wire
 
-A news and live-radio web app for Nigeria, built with React and TypeScript. Naija Wire is inspired by the structure of major Nigerian news websites (breaking news, a long list of categories, search, saved stories) and adds a searchable radio station directory with a player that keeps playing while you browse.
+A news and live-radio web app for Nigeria, built with React and TypeScript. Naija Wire is inspired by the structure of major Nigerian news websites (breaking news, a long list of categories, search, saved stories) and adds a searchable radio station directory with a player that keeps playing while you browse for your news. 
 
 **Live demo:** [https://naija-wire.netlify.app/]
 **Status:** portfolio project in active development. Articles and most radio stations are sample data.
